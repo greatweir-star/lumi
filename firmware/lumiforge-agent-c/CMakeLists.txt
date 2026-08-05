@@ -7,9 +7,12 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 add_library(lumiforge_agent_c
   src/lf_agent.c
   src/lf_capability.c
+  src/lf_debug_rpc.c
   src/lf_event.c
+  src/lf_lua.c
   src/lf_memory.c
   src/lf_platform.c
+  src/lf_router.c
   src/lf_tool.c
   src/lf_platform_stdio.c
 )

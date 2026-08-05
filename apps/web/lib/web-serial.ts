@@ -1,5 +1,8 @@
+import type { DeviceJsonRpcRequest, DeviceJsonRpcResponse } from "@lumiforge/agent-runtime";
+
 export type SerialLogHandler = (line: string) => void;
 export type SerialStatusHandler = (status: "idle" | "unsupported" | "requesting" | "connected" | "reading" | "closed" | "error") => void;
+export type SerialJsonRpcHandler = (message: DeviceJsonRpcRequest | DeviceJsonRpcResponse) => void;
 
 type WebSerialPort = {
   readable: ReadableStream<Uint8Array> | null;
@@ -19,10 +22,19 @@ export class WebSerialConnection {
   private port: WebSerialPort | null = null;
   private reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
   private keepReading = false;
+  private readonly pending = new Map<
+    string,
+    {
+      resolve: (value: unknown) => void;
+      reject: (error: Error) => void;
+      timeout: ReturnType<typeof setTimeout>;
+    }
+  >();
 
   constructor(
     private readonly onLog: SerialLogHandler,
-    private readonly onStatus: SerialStatusHandler
+    private readonly onStatus: SerialStatusHandler,
+    private readonly onJsonRpc?: SerialJsonRpcHandler
   ) {}
 
   isSupported() {
@@ -70,6 +82,55 @@ export class WebSerialConnection {
     }
   }
 
+  async request<T = unknown>(method: string, params?: unknown, timeoutMs = 5000): Promise<T> {
+    const id = `web_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+    const message: DeviceJsonRpcRequest = {
+      jsonrpc: "2.0",
+      id,
+      method,
+      params
+    };
+    const pending = new Promise<T>((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`Serial JSON-RPC timeout: ${method}`));
+      }, timeoutMs);
+      this.pending.set(id, {
+        resolve: (value) => resolve(value as T),
+        reject,
+        timeout
+      });
+    });
+    await this.write(`${JSON.stringify(message)}\n`);
+    this.onLog(`[rpc:write] ${method}`);
+    return pending;
+  }
+
+  private handleJsonRpcLine(line: string) {
+    let parsed: DeviceJsonRpcRequest | DeviceJsonRpcResponse | null = null;
+    try {
+      parsed = JSON.parse(line) as DeviceJsonRpcRequest | DeviceJsonRpcResponse;
+    } catch {
+      return false;
+    }
+    if (!parsed || parsed.jsonrpc !== "2.0") return false;
+    this.onJsonRpc?.(parsed);
+
+    if ("id" in parsed && parsed.id !== undefined) {
+      const pending = this.pending.get(String(parsed.id));
+      if (pending && "result" in parsed) {
+        clearTimeout(pending.timeout);
+        this.pending.delete(String(parsed.id));
+        pending.resolve(parsed.result);
+      } else if (pending && "error" in parsed) {
+        clearTimeout(pending.timeout);
+        this.pending.delete(String(parsed.id));
+        pending.reject(new Error(parsed.error.message));
+      }
+    }
+    return true;
+  }
+
   private async readLoop() {
     if (!this.port?.readable) return;
     this.onStatus("reading");
@@ -87,7 +148,8 @@ export class WebSerialConnection {
           const lines = buffer.split(/\r?\n/);
           buffer = lines.pop() ?? "";
           for (const line of lines) {
-            if (line.trim()) this.onLog(line);
+            if (!line.trim()) continue;
+            if (!this.handleJsonRpcLine(line)) this.onLog(line);
           }
         }
       } catch (error) {

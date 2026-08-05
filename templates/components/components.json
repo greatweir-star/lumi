@@ -1,0 +1,57 @@
+[
+  {
+    "id": "esp32s3-16mb-8mb-display-board",
+    "name": "ESP32-S3 16MB/8MB 屏幕主板",
+    "category": "controller",
+    "targetChip": "ESP32-S3",
+    "capabilities": ["display", "touch", "wifi", "ble", "button", "web_serial_flash", "ota", "agent_runtime"],
+    "compatibleHardwareIds": ["esp32-s3-display-devkit", "m5stack-cores3"],
+    "purchaseChannel": "lumiforge_certified",
+    "maturity": "mvp",
+    "notes": "第一版推荐主控，适合桌面助手、AI 吧唧和屏幕交互原型。"
+  },
+  {
+    "id": "esp32s3-i2s-mic-speaker-kit",
+    "name": "ESP32-S3 I2S 麦克风 + 扬声器套件",
+    "category": "audio",
+    "targetChip": "ESP32-S3",
+    "capabilities": ["microphone", "speaker"],
+    "compatibleHardwareIds": ["m5stack-cores3", "xiaozhi-esp32-voice-kit"],
+    "purchaseChannel": "lumiforge_certified",
+    "maturity": "mvp",
+    "notes": "用于语音助手和桌面陪伴设备，若开发板已集成音频可不单独采购。"
+  },
+  {
+    "id": "esp32s3-ov2640-camera-module",
+    "name": "ESP32-S3 OV2640 摄像头模块",
+    "category": "vision",
+    "targetChip": "ESP32-S3",
+    "capabilities": ["camera"],
+    "compatibleHardwareIds": ["seeed-xiao-esp32s3-sense"],
+    "purchaseChannel": "lumiforge_certified",
+    "maturity": "experimental",
+    "notes": "用于拍照识别助手，当前作为方案预览，不默认进入真机写入闭环。"
+  },
+  {
+    "id": "esp32s3-button-led-addon",
+    "name": "按键 + 状态灯扩展件",
+    "category": "interaction",
+    "targetChip": "ESP32-S3",
+    "capabilities": ["button", "led", "gpio"],
+    "compatibleHardwareIds": ["esp32-s3-display-devkit", "xiaozhi-esp32-voice-kit"],
+    "purchaseChannel": "lumiforge_certified",
+    "maturity": "mvp",
+    "notes": "用于按键触发对话、配网反馈和运行状态反馈。"
+  },
+  {
+    "id": "usb-c-data-cable",
+    "name": "USB-C 数据线",
+    "category": "accessory",
+    "targetChip": "any",
+    "capabilities": ["web_serial_flash"],
+    "compatibleHardwareIds": ["esp32-s3-display-devkit", "m5stack-cores3", "xiaozhi-esp32-voice-kit", "seeed-xiao-esp32s3-sense"],
+    "purchaseChannel": "generic",
+    "maturity": "mvp",
+    "notes": "必须支持数据传输，用于浏览器连接、写入和串口检查。"
+  }
+]

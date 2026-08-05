@@ -95,14 +95,14 @@ LumiForge Device Runtime
 
 固件适配器接口，负责硬件支持判断、固件 Profile、烧录、Runtime FS 初始化、Agent Config 灌装。
 
-## 5. 当前实现状态
+## 5. 当前实现状态（v0.2.0 Preview）
 
-- 前端：已升级首页和 Agent Studio 文案为 AI Native Runtime 定位。
-- API：已有 devices、templates、recommendations、projects、deployments。
-- Core：已有领域模型和硬件推荐评分。
-- Runtime：新增 `AiNativeRuntimeBlueprint`、Capability、Memory、Skills、MCP、IM、Web Console、Runtime FS 类型。
-- Firmware：已有 WebSerial ESP adapter skeleton，已将默认 runtime 命名改为 `lumiforge-runtime`。
-- Docs：新增 AI Native MVP 定义和 ESP-Claw 能力对齐清单。
+- 前端：已有设计工作台、四步装机工作台、Browser Flash、Device Debugger 和上线记录页。
+- API：已有设计推荐、安装包、Runtime Blueprint、Runtime FS、固件 readiness、Dataset 和 JSON-RPC Preview 接口。
+- Core：已有领域模型、硬件推荐评分、设计方案和 readiness 模型。
+- Runtime：已有 Event Router、结构化 Memory、LLM HTTP adapter、Lua Preview Shim、部署单元和 FAT16 Runtime FS 编译器。
+- Firmware：ESP-IDF Demo 可构建，包含 C Agent Core、串口 JSON-RPC dispatcher、Runtime FS/Storage 挂载入口和合并镜像流程。
+- 边界：实体 ESP32-S3 烧录、串口、FATFS、持久化、真实固件 LLM/Lua VM 尚未验证。
 
 ## 6. 下一阶段技术重点
 

@@ -1,10 +1,22 @@
+import { createReadStream, existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import type { FastifyInstance } from "fastify";
 import { compileRuntimeFsPackage, createRuntimeDeploymentUnit } from "@lumiforge/agent-runtime";
 import { runtimeBlueprints, skillCatalog } from "./data";
-import { mockRuntimeState } from "./runtime-state";
+import { getRuntimeStateSnapshot } from "./runtime-state";
+
+const root = process.cwd().includes("apps/api") ? join(process.cwd(), "../..") : process.cwd();
+const runtimeFsImagePath = join(root, "dist/runtime-fs/runtimefs.bin");
 
 function createPreviewDeploymentUnit() {
   const runtimeProfile = runtimeBlueprints[0];
+  const runtimeState = getRuntimeStateSnapshot();
+  const routerRules = runtimeState.eventRouter.map((rule) => ({
+    id: rule.id,
+    source: Array.isArray(rule.when.source) ? rule.when.source.join(",") : (rule.when.source ?? "any"),
+    action: rule.action.type,
+    status: (rule.enabled ? "enabled" : "disabled") as "draft" | "enabled" | "disabled"
+  }));
   const skills = skillCatalog.map((skill) => ({
     id: skill.id,
     name: skill.name,
@@ -16,7 +28,7 @@ function createPreviewDeploymentUnit() {
   const deployment = createRuntimeDeploymentUnit({
     id: "runtime-fs-preview",
     projectId: "preview-project",
-    deviceId: mockRuntimeState.device.id,
+    deviceId: runtimeState.device.id,
     runtimeProfile,
     agentConfig: {
       projectId: "preview-project",
@@ -24,18 +36,13 @@ function createPreviewDeploymentUnit() {
       llmProvider: "openai",
       memoryMode: "local",
       skillIds: skillCatalog.map((skill) => skill.id),
-      rules: mockRuntimeState.eventRouter
+      rules: runtimeState.eventRouter
     }
   });
   return {
     ...deployment,
     skills,
-    routerRules: mockRuntimeState.eventRouter.map((rule) => ({
-      id: rule.id,
-      source: rule.source,
-      action: rule.action,
-      status: rule.status as "draft" | "enabled" | "disabled"
-    }))
+    routerRules
   };
 }
 
@@ -51,6 +58,13 @@ export async function registerRuntimeFsRoutes(app: FastifyInstance) {
     const runtimeFsPackage = summarizePackage();
     return {
       manifest: runtimeFsPackage.manifest,
+      image: {
+        path: "dist/runtime-fs/runtimefs.bin",
+        url: "/runtime/fs-package/image.bin",
+        available: existsSync(runtimeFsImagePath),
+        sizeBytes: existsSync(runtimeFsImagePath) ? statSync(runtimeFsImagePath).size : 0,
+        format: "fat16"
+      },
       files: runtimeFsPackage.files.map((file) => ({
         path: file.path,
         kind: file.kind,
@@ -71,4 +85,15 @@ export async function registerRuntimeFsRoutes(app: FastifyInstance) {
       contentPreview: file.content.length > 500 ? `${file.content.slice(0, 500)}...` : file.content
     }))
   );
+
+  app.get("/runtime/fs-package/image.bin", async (_request, reply) => {
+    if (!existsSync(runtimeFsImagePath)) {
+      return reply.code(404).send({
+        message: "Runtime FS image not found. Run pnpm runtime-fs:pack first.",
+        path: "dist/runtime-fs/runtimefs.bin"
+      });
+    }
+    reply.type("application/octet-stream");
+    return reply.send(createReadStream(runtimeFsImagePath));
+  });
 }

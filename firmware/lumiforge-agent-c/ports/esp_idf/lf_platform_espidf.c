@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #if defined(ESP_PLATFORM)
 #include "esp_log.h"
@@ -52,6 +53,18 @@ static void lf_join_path(char *out, size_t out_size, const char *root, const cha
   }
 }
 
+static void lf_ensure_parent_dirs(const char *path) {
+  if (!path || path[0] == '\0') return;
+  char scratch[160];
+  (void)snprintf(scratch, sizeof(scratch), "%s", path);
+  for (char *cursor = scratch + 1; *cursor != '\0'; cursor++) {
+    if (*cursor != '/') continue;
+    *cursor = '\0';
+    (void)mkdir(scratch, 0775);
+    *cursor = '/';
+  }
+}
+
 lf_status_t lf_espidf_storage_read(const char *path, lf_text_t *out_text, void *user_data) {
   lf_espidf_state_t *state = (lf_espidf_state_t *)user_data;
   if (!path || !out_text) return LF_ERR_INVALID_ARG;
@@ -71,6 +84,7 @@ lf_status_t lf_espidf_storage_write(const char *path, const char *content, void 
   if (!path || !content) return LF_ERR_INVALID_ARG;
   char full_path[160];
   lf_join_path(full_path, sizeof(full_path), state ? state->storage_root : "/fatfs", path);
+  lf_ensure_parent_dirs(full_path);
   FILE *file = fopen(full_path, "w");
   if (!file) return LF_ERR_PLATFORM;
   fputs(content, file);

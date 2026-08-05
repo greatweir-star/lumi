@@ -30,7 +30,7 @@ export interface FirmwareAdapter {
 
 export class WebSerialEspAdapter implements FirmwareAdapter {
   id = "webserial-esp";
-  name = "ESP WebSerial 烧录适配器";
+  name = "ESP WebSerial 烧录预览适配器";
 
   supports(target: HardwareTarget): boolean {
     return target.capabilities.includes("web_serial_flash") && target.chip.toLowerCase().includes("esp32");
@@ -40,7 +40,7 @@ export class WebSerialEspAdapter implements FirmwareAdapter {
     return target.firmwareProfiles.map((profile) => ({
       id: `${target.id}-${profile}`,
       name: profile,
-      version: "0.1.0",
+      version: "0.2.0",
       targetChip: target.chip,
       runtime: profile.includes("xiaozhi") ? "xiaozhi" : profile.includes("esp-claw") ? "esp-claw" : "lumiforge-runtime",
       artifacts: []
@@ -60,9 +60,9 @@ export class WebSerialEspAdapter implements FirmwareAdapter {
       id: `dep_${crypto.randomUUID()}`,
       projectId: request.projectId,
       deviceId: request.deviceId,
-      status: "online",
+      status: "preview",
       firmwareProfile: request.firmwareProfile,
-      logs: ["模拟烧录完成。下一步接入 esptool-js / Web Serial。"],
+      logs: ["这是部署计划预览，没有连接、擦除或写入真实设备。请使用 Browser Flash 页面执行实际写入。"],
       createdAt,
       finishedAt: new Date().toISOString()
     };

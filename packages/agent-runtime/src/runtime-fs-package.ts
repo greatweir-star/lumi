@@ -26,7 +26,7 @@ export type RuntimeFsPackageFile = {
 export type RuntimeFsPackageManifest = {
   id: string;
   format: "lumiforge-runtime-fs-package";
-  version: "0.1.0";
+  version: "0.2.0";
   root: string;
   runtimeProfileId: string;
   deviceIdentity: RuntimeDeploymentUnit["deviceIdentity"];
@@ -143,7 +143,7 @@ export function compileRuntimeFsPackage(
   const manifestWithoutChecksum = {
     id: deployment.id,
     format: "lumiforge-runtime-fs-package" as const,
-    version: "0.1.0" as const,
+    version: "0.2.0" as const,
     root,
     runtimeProfileId: deployment.runtimeProfile.id,
     deviceIdentity: deployment.deviceIdentity,

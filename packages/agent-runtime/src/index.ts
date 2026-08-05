@@ -1,5 +1,10 @@
 export * from "./ai-native";
 export * from "./deployment-unit";
+export * from "./device-debugger";
+export * from "./event-router";
+export * from "./llm-provider";
+export * from "./local-memory";
+export * from "./lua-runtime";
 export * from "./runtime-fs-package";
 export * from "./skill-test";
 

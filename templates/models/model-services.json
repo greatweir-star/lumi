@@ -1,0 +1,42 @@
+[
+  {
+    "id": "openai-compatible-gateway",
+    "name": "OpenAI-compatible 模型网关",
+    "provider": "openai_compatible",
+    "useCases": ["chat", "tool_calling", "vision"],
+    "commercialMode": "bring_your_own_key_or_lumiforge_channel",
+    "runtimeAdapter": "http_llm_provider",
+    "maturity": "mvp",
+    "notes": "用于对话、工具调用和通用 Agent 行为生成；可绑定用户自己的 Key，后续接 LumiForge 模型额度。"
+  },
+  {
+    "id": "qwen-compatible",
+    "name": "通义千问兼容模型服务",
+    "provider": "qwen",
+    "useCases": ["chat", "tool_calling", "vision"],
+    "commercialMode": "bring_your_own_key_or_lumiforge_channel",
+    "runtimeAdapter": "http_llm_provider",
+    "maturity": "mvp",
+    "notes": "适合中文对话和国内部署场景。"
+  },
+  {
+    "id": "deepseek-compatible",
+    "name": "DeepSeek 兼容模型服务",
+    "provider": "deepseek",
+    "useCases": ["chat", "reasoning"],
+    "commercialMode": "bring_your_own_key_or_lumiforge_channel",
+    "runtimeAdapter": "http_llm_provider",
+    "maturity": "mvp",
+    "notes": "适合低成本推理和文本对话场景。"
+  },
+  {
+    "id": "ollama-local",
+    "name": "Ollama 本地模型",
+    "provider": "ollama",
+    "useCases": ["local_preview", "offline_dev"],
+    "commercialMode": "user_self_hosted",
+    "runtimeAdapter": "http_llm_provider",
+    "maturity": "preview",
+    "notes": "适合开发阶段本地预览，不代表 ESP32 端侧直接运行大模型。"
+  }
+]

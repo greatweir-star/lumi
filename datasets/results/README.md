@@ -10,17 +10,37 @@ Claw Package -> Skill Test Case -> Hardware Run -> Test Result -> Compatibility 
 
 ## 写入方式
 
-先用 CLI 生成占位结果：
+先生成 ESP32-S3 冒烟计划：
 
 ```bash
-pnpm claw:write-result esp32s3-daily-greeting-001 passing
+pnpm claw:smoke-plan
 ```
 
-生成后补齐：
+写入真实结果前先 dry-run：
+
+```bash
+pnpm claw:write-result esp32s3-agent-demo-smoke-001 passing \
+  --compatibility esp32-s3-display-devkit-agent-c-core \
+  --hardware-claw esp32-s3-display-devkit-lumiforge-agent-c \
+  --runtime-profile lumiforge-agent-c \
+  --latency-ms 120 \
+  --flash-kb 251 \
+  --ram-kb 96 \
+  --boot-ms 1800 \
+  --pass-rate 1 \
+  --log logs/esp32s3-smoke.log \
+  --notes "Physical ESP32-S3 smoke run." \
+  --dry-run
+```
+
+确认无误后去掉 `--dry-run`，CLI 会写入 `datasets/results/<id>.json`，并更新匹配的 Compatibility Matrix 行。
+
+结果至少应补齐：
 
 - hardwareClaw
 - runtimeProfile
 - skillId
+- compatibilityId
 - metrics.latencyMs
 - metrics.flashKb
 - metrics.ramKb
