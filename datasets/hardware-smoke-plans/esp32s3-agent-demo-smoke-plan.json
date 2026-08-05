@@ -1,0 +1,148 @@
+{
+  "id": "esp32s3-agent-demo-smoke",
+  "title": "ESP32-S3 Agent Demo Hardware Smoke Plan",
+  "target": {
+    "hardwareClaw": "esp32-s3-display-devkit-lumiforge-agent-c",
+    "runtimeProfile": "lumiforge-agent-c",
+    "chip": "esp32s3",
+    "firmwareManifest": "templates/firmware/esp32s3/lumiforge-runtime-esp32s3.firmware.json",
+    "espWebToolsManifest": "templates/firmware/esp32s3/esp-web-tools.preview.json"
+  },
+  "artifacts": [
+    {
+      "name": "bootloader",
+      "path": "firmware/esp32s3/bootloader.bin",
+      "offset": "0x0",
+      "required": true
+    },
+    {
+      "name": "partition-table",
+      "path": "firmware/esp32s3/partition-table.bin",
+      "offset": "0x8000",
+      "required": true
+    },
+    {
+      "name": "ota-data",
+      "path": "firmware/esp32s3/ota_data_initial.bin",
+      "offset": "0xd000",
+      "required": true
+    },
+    {
+      "name": "app",
+      "path": "firmware/esp32s3/lumiforge-runtime.bin",
+      "offset": "0x20000",
+      "required": true
+    },
+    {
+      "name": "runtimefs",
+      "path": "dist/runtime-fs/runtimefs.bin",
+      "offset": "0x210000",
+      "required": true
+    },
+    {
+      "name": "merged-image",
+      "path": "firmware/esp32s3/lumiforge-runtime-esp32s3-merged.bin",
+      "offset": "0x0",
+      "required": true
+    }
+  ],
+  "boundaries": {
+    "realBuild": [
+      "ESP-IDF firmware build artifacts exist locally",
+      "Runtime FS FAT image exists locally",
+      "Merged flash image exists locally"
+    ],
+    "preview": [
+      "Browser Flash UI and ESP Web Tools manifest are preview flows until a board is attached",
+      "Lua execution is a preview shim, not a full embedded Lua VM",
+      "LLM provider calls are host/runtime adapter paths, not firmware-side cloud calls"
+    ],
+    "hardwarePending": [
+      "chip detect",
+      "erase",
+      "write",
+      "verify",
+      "serial JSON-RPC",
+      "FATFS mount on physical flash",
+      "storage partition persistence"
+    ]
+  },
+  "browserFlashSteps": [
+    {
+      "id": "readiness",
+      "action": "Open /flash and confirm the selected firmware status is ready_to_flash.",
+      "expected": "missing_binaries is empty and Browser Flash controls are enabled."
+    },
+    {
+      "id": "connect",
+      "action": "Connect an ESP32-S3 board in Chrome or Edge through the ESP Web Tools install button.",
+      "expected": "The browser reports an ESP32-S3 class chip before erase/write."
+    },
+    {
+      "id": "flash",
+      "action": "Run erase/write/verify with the merged image or manifest-defined segments.",
+      "expected": "Write and verify complete without transport errors."
+    }
+  ],
+  "serialJsonRpc": [
+    {
+      "id": "ping",
+      "method": "ping",
+      "params": {},
+      "expected": "result.ok is true and protocol is lumiforge-json-rpc-0.1"
+    },
+    {
+      "id": "runtime-state",
+      "method": "runtime.get_state",
+      "params": {},
+      "expected": "device.status is serial_connected"
+    },
+    {
+      "id": "router-match-button",
+      "method": "router.match",
+      "params": {
+        "type": "button",
+        "source": "primary",
+        "name": "single_click",
+        "text": "user pressed primary button"
+      },
+      "expected": "matched is true for the button_chat route"
+    },
+    {
+      "id": "event-inject-button",
+      "method": "event.inject",
+      "params": {
+        "type": "button",
+        "source": "primary",
+        "name": "single_click",
+        "text": "user pressed primary button"
+      },
+      "expected": "matched is true and stepStatus is 0"
+    },
+    {
+      "id": "lua-run-script",
+      "method": "lua.run_script",
+      "params": {
+        "scriptId": "button_chat"
+      },
+      "expected": "preview.ok is true or a structured Lua preview response is returned"
+    },
+    {
+      "id": "runtimefs-read-manifest",
+      "method": "fs.read",
+      "params": {
+        "path": "/fatfs/.lumiforge/runtime-fs.manifest.json"
+      },
+      "expected": "content contains the Runtime FS manifest JSON"
+    },
+    {
+      "id": "memory-append",
+      "method": "memory.append",
+      "params": {
+        "text": "hardware smoke memory append"
+      },
+      "expected": "result.ok is true and /storage/memory/MEMORY.md persists after reboot"
+    }
+  ],
+  "resultCommandExample": "pnpm claw:write-result esp32s3-agent-demo-smoke-001 passing --compatibility esp32-s3-display-devkit-agent-c-core --hardware-claw esp32-s3-display-devkit-lumiforge-agent-c --runtime-profile lumiforge-agent-c --latency-ms 120 --flash-kb 251 --ram-kb 96 --boot-ms 1800 --pass-rate 1 --log logs/esp32s3-smoke.log --notes \"Physical ESP32-S3 smoke run.\""
+}

@@ -62,6 +62,6 @@ runtime-fs       0x210000
 ## Current limitations
 
 - The app uses a stub LLM callback, not a real HTTP LLM provider.
-- FATFS mounting is not implemented yet.
-- Runtime FS Package is not yet converted into a FATFS/SPIFFS image.
-- The Browser Flash UI is still preview-only and must remain blocked while binaries are missing.
+- Runtime FS 已生成 FAT16 image；固件包含 `/fatfs` 只读挂载和 `/storage` 可写挂载入口，但仍需实体设备验证。
+- Browser Flash 已接入 ESP Web Tools；readiness 只在必需 binary 真实存在且非空时开放写入。
+- 真机擦除、写入、校验、串口 JSON-RPC 和重启持久化尚未记录，仍必须标记为 Preview。

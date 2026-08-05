@@ -6,7 +6,7 @@
 
 ```json
 {
-  "id": "lumiforge-esp32s3-devkit-v0.1.0",
+  "id": "lumiforge-esp32s3-devkit-v0.2.0",
   "targetChip": "ESP32-S3",
   "runtimeProfileId": "esp-claw-compatible",
   "artifacts": [

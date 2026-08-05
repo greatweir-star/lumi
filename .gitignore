@@ -7,3 +7,8 @@ dist
 coverage
 .pnpm-store
 *.log
+*.tsbuildinfo
+firmware/esp32s3/*.bin
+firmware/lumiforge-agent-c/examples/esp_idf_agent_demo/build/
+firmware/lumiforge-agent-c/examples/esp_idf_agent_demo/sdkconfig
+firmware/lumiforge-agent-c/examples/esp_idf_agent_demo/sdkconfig.old

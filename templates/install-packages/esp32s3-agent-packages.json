@@ -1,0 +1,58 @@
+[
+  {
+    "id": "lumiforge-esp32s3-agent-desktop-pet",
+    "name": "ESP32-S3 桌面陪伴助手安装包",
+    "planId": "desktop-pet",
+    "targetChip": "ESP32-S3",
+    "hardwareIds": ["m5stack-cores3", "esp32-s3-display-devkit"],
+    "firmwareManifestId": "lumiforge-runtime-esp32s3-preview",
+    "runtimeProfileId": "esp-claw-compatible",
+    "skills": ["emotion_expression", "memory_note"],
+    "installPackageEndpoint": "/design/install-packages/esp32s3/desktop-pet",
+    "maturity": "mvp_preview",
+    "commercialItems": ["certified_hardware", "runtime_profile", "model_service"],
+    "notes": "用于第一版从设计到装机的主推演示包；真机写入仍以 readiness 和硬件验证为准。"
+  },
+  {
+    "id": "lumiforge-esp32s3-agent-voice-assistant",
+    "name": "ESP32-S3 语音问答盒子安装包",
+    "planId": "voice-assistant-kit",
+    "targetChip": "ESP32-S3",
+    "hardwareIds": ["xiaozhi-esp32-voice-kit", "m5stack-cores3"],
+    "firmwareManifestId": "lumiforge-runtime-esp32s3-preview",
+    "runtimeProfileId": "esp-claw-compatible",
+    "skills": ["voice_chat", "tool_calling"],
+    "installPackageEndpoint": "/design/install-packages/esp32s3/voice-assistant-kit",
+    "maturity": "mvp_preview",
+    "commercialItems": ["certified_hardware", "runtime_profile", "model_service"],
+    "notes": "用于语音链路方案预览；音频硬件和真实唤醒体验需要真机验证。"
+  },
+  {
+    "id": "lumiforge-esp32s3-agent-ai-badge",
+    "name": "ESP32-S3 会聊天的吧唧安装包",
+    "planId": "ai-badge-companion",
+    "targetChip": "ESP32-S3",
+    "hardwareIds": ["esp32-s3-display-devkit", "m5stack-cores3"],
+    "firmwareManifestId": "lumiforge-runtime-esp32s3-preview",
+    "runtimeProfileId": "esp-claw-compatible",
+    "skills": ["daily_greeting", "button_chat"],
+    "installPackageEndpoint": "/design/install-packages/esp32s3/ai-badge-companion",
+    "maturity": "mvp_preview",
+    "commercialItems": ["certified_hardware", "runtime_profile", "model_service"],
+    "notes": "适合 IP 周边和胸牌原型；屏幕 UI 资源仍需要后续主题包。"
+  },
+  {
+    "id": "lumiforge-esp32s3-agent-vision-assistant",
+    "name": "ESP32-S3 拍照识别助手安装包",
+    "planId": "vision-assistant",
+    "targetChip": "ESP32-S3",
+    "hardwareIds": ["seeed-xiao-esp32s3-sense"],
+    "firmwareManifestId": "lumiforge-runtime-esp32s3-preview",
+    "runtimeProfileId": "esp-claw-compatible",
+    "skills": ["photo_qa"],
+    "installPackageEndpoint": "/design/install-packages/esp32s3/vision-assistant",
+    "maturity": "concept_preview",
+    "commercialItems": ["certified_hardware", "runtime_profile", "vision_model_service"],
+    "notes": "视觉链路仍是概念预览，不默认放行真实写入。"
+  }
+]

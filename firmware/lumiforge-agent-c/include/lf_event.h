@@ -21,6 +21,7 @@ typedef enum {
 typedef struct {
   lf_event_type_t type;
   char source[LF_MAX_ID];
+  char name[LF_MAX_ID];
   lf_text_t payload;
   uint64_t timestamp_ms;
 } lf_event_t;

@@ -2,11 +2,17 @@
 
 ## 1. 结论
 
-LumiForge 的 MVP 不是普通的智能硬件模板平台，也不是在线烧录器。MVP 必须具备设备端 AI Native Runtime 的完整骨架，并对齐 ESP-Claw 的主要能力面。
+LumiForge 的第一版 MVP 聚焦“轻量设计入口 + 四步装机”。它不是普通的智能硬件模板平台，也不是单独的在线烧录器，而是先把用户想法收敛成限定组件库内的可装机方案，再把这个硬件与智能体方案配置、构建、烧录、验收并保存成可复用部署 Profile。
 
 MVP 目标：
 
-> 通过浏览器完成固件烧录与配置灌装，让设备运行一个具备 Agent Core、LLM+Lua、Event Router、Capability Runtime、本地记忆、Skills、MCP 双向能力、IM 接入与 Web Console 的端侧智能体。
+> 通过浏览器完成 Runtime 配置、固件烧录与 Runtime FS 灌装，让设备运行一个具备 Agent Core、LLM+Lua、Event Router、Capability Runtime、本地记忆、Skills、MCP 双向能力、IM 接口与 Web Console 骨架的端侧智能体。
+
+长期产品会覆盖“想清楚要做什么、装进设备、用起来和持续更新”。V1 承诺“想清楚”的轻量版和装机闭环：
+
+- 想清楚要做什么：V1 做自然语言/模板输入、推荐方案、限定组件库匹配、第一版软硬件 BOM、能力清单、技能清单和装机交接；暂不做开放式硬件组合、完整工业设计、真实报价和库存承诺。
+- 装进设备：V1 主战场，用户显性流程收敛为选方案、确认大脑、一键写入、开机检查；生成安装包、准备刷机、结果留档等技术步骤默认后台自动完成。
+- 用起来和持续更新：暂不做完整 OTA、设备分组、远程遥测和用户自有管理软件对接，只预留设备身份、接口协议和 manifest 数据。
 
 ## 2. MVP 必须包含的运行时模块
 
@@ -123,13 +129,16 @@ Web Console 不是可选项，MVP 必须包含信息架构：
 
 ## 3. MVP 交付标准
 
-第一版演示不以“能创建项目”为终点，而以“能证明 AI Native Runtime 能被配置、灌装和调试”为终点。
+第一版演示不以“能创建项目”为终点，而以“能证明 AI Native Runtime 能被配置、构建、灌装和调试”为终点。
 
 最低验收：
 
-1. 前端能展示 AI Native Runtime 配置矩阵。
-2. API 能返回 Runtime Blueprint。
-3. 项目能生成 Agent Config、Capability Manifest、Memory Config、MCP Config、Web Console Modules。
-4. 烧录流程能把 Runtime Profile、Agent Config、Skills 和 Router Rules 作为部署单元。
-5. Debugger 能查看模拟的系统状态、事件路由、记忆、Capabilities、Skills 和文件系统。
-6. 后续接入 ESP32-S3 真机后，优先复刻 ESP-Claw 的 edge_agent 能力。
+1. 前端默认进入“想清楚/装进设备”主流程，按步骤引导用户完成从方案到验收的闭环。
+2. 设计工作台能在限定组件库里推荐硬件、智能体、Skills 和模型服务路径，并生成第一版软硬件 BOM 与装机交接说明。
+3. API 能返回 Runtime Blueprint。
+4. 项目能生成 Agent Config、Capability Manifest、Memory Config、MCP Config、Web Console Modules。
+5. Runtime FS Package 能生成 FATFS/SPIFFS image，并与固件 manifest 分区 offset 对齐。
+6. 固件流程能产出 bootloader、partition table、app binary、runtimefs binary 和 ESP Web Tools manifest。
+7. Browser Flash readiness 能根据真实产物状态阻止或允许写入。
+8. Debugger 能查看 runtime state、事件路由、记忆、Capabilities、Skills、文件系统和串口 JSON-RPC 结果。
+9. 所有尚未真机验证的能力必须标记为 preview、mock 或待真机，不能假装已完成硬件验证。

@@ -26,16 +26,17 @@ function buildPreviewDeploymentUnit() {
       rules: mockRuntimeState.eventRouter
     }
   });
+  const routerRules = mockRuntimeState.eventRouter.map((rule) => ({
+    id: rule.id,
+    source: Array.isArray(rule.when.source) ? rule.when.source.join(",") : (rule.when.source ?? "any"),
+    action: rule.action.type,
+    status: (rule.enabled ? "enabled" : "disabled") as "draft" | "enabled" | "disabled"
+  }));
 
   return {
     ...deployment,
     skills,
-    routerRules: mockRuntimeState.eventRouter.map((rule) => ({
-      id: rule.id,
-      source: rule.source,
-      action: rule.action,
-      status: rule.status as "draft" | "enabled" | "disabled"
-    }))
+    routerRules
   };
 }
 

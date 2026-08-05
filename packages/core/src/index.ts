@@ -98,7 +98,7 @@ export const DeploymentSchema = z.object({
   id: z.string(),
   projectId: z.string(),
   deviceId: z.string(),
-  status: z.enum(["queued", "flashing", "configuring", "online", "failed"]),
+  status: z.enum(["preview", "queued", "flashing", "configuring", "online", "failed"]),
   firmwareProfile: z.string(),
   logs: z.array(z.string()).default([]),
   createdAt: z.string(),
@@ -149,3 +149,5 @@ export function scoreHardwareForTemplate(
   const maturityBonus = hardware.maturity === "production_ready" ? 20 : hardware.maturity === "mvp" ? 10 : 0;
   return requiredScore + recommendationBonus + maturityBonus;
 }
+
+export * from "./design-stage";

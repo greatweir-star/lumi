@@ -8,66 +8,57 @@ export default function RuntimePage() {
       <nav className="nav">
         <a className="brand" href="/"><div className="logo" /> 灵机工坊 LumiForge</a>
         <div className="nav-links">
-          <a href="/studio">Agent Studio</a>
-          <a href="/debugger">Device Debugger</a>
+          <a href="/ai-native">装机工作台</a>
+          <a href="/flash">写入设备</a>
+          <a href="/debugger">开机检查</a>
           <a href="/">首页</a>
         </div>
       </nav>
 
-      <section className="hero">
+      <section className="simple-hero">
         <div>
-          <div className="kicker">Runtime Blueprint</div>
-          <h1>{runtimeBlueprint.id}</h1>
+          <div className="kicker">设备大脑</div>
+          <h1>默认大脑已经配好。</h1>
           <p className="lead">
-            这是 LumiForge 当前默认的 ESP-Claw Compatible Runtime Profile。它定义了设备端 Agent Runtime 的模块、文件系统、记忆、MCP、IM、Web Console 和 Capability Manifest。
+            V1 先给用户一个可直接使用的默认方案。模块、文件系统、记忆和工具权限都由平台放到后台管理。
           </p>
-        </div>
-        <div className="panel deploy-card">
-          <div className="step"><div className="step-num">M</div><div><h3>{runtimeBlueprint.modules.length} Runtime Modules</h3><p>{runtimeBlueprint.modules.map(getRuntimeModuleLabel).slice(0, 5).join("、")}...</p></div></div>
-          <div className="step"><div className="step-num">C</div><div><h3>{runtimeBlueprint.capabilities.length} Capabilities</h3><p>System、Files、Scheduler、MCP、Lua、Skills、IM、Web Search。</p></div></div>
-          <div className="step"><div className="step-num">F</div><div><h3>{runtimeBlueprint.fileSystem.root}</h3><p>sessions / memory / skills / scripts / router_rules / scheduler / static / inbox。</p></div></div>
-        </div>
-      </section>
-
-      <section>
-        <div className="section-title"><div><h2>Runtime Modules</h2><p>对齐 ESP-Claw 的端侧 Agent Runtime 能力面。</p></div></div>
-        <div className="grid">
-          {runtimeBlueprint.modules.map((moduleId) => (
-            <article className="card" key={moduleId}>
-              <h3>{getRuntimeModuleLabel(moduleId)}</h3>
-              <p>{moduleId}</p>
-              <div className="tags"><span className="tag">enabled</span></div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <div className="section-title"><div><h2>Capability Registry</h2><p>LLM、Lua、MCP 和 Web Console 都通过 Capability Manifest 访问能力。</p></div></div>
-        <div className="grid">
-          {runtimeBlueprint.capabilities.map((capability) => (
-            <article className="card" key={capability.id}>
-              <h3>{capability.name}</h3>
-              <p>{capability.description}</p>
-              <div className="tags">
-                <span className="tag">{capability.category}</span>
-                <span className="tag">{capability.tools.length} tools</span>
-                <span className="tag">{capability.enabledByDefault ? "default on" : "default off"}</span>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <div className="section-title"><div><h2>Runtime File System</h2><p>后续真实烧录时会作为 Runtime FS Seed 写入设备。</p></div></div>
-        <div className="panel">
-          <div className="pipeline">
-            {fsEntries.map(([key, value]) => (
-              <div className="pipeline-item" key={key}><strong>{key}</strong><span>{value}</span></div>
-            ))}
+          <div className="actions">
+            <a className="btn primary" href="/ai-native">返回装机工作台</a>
+            <a className="btn" href="/runtime-fs">查看安装包</a>
           </div>
         </div>
+        <div className="simple-project">
+          <span>当前方案</span>
+          <strong>{runtimeBlueprint.id}</strong>
+          <em>{runtimeBlueprint.modules.length} 个模块 · {runtimeBlueprint.capabilities.length} 项能力</em>
+        </div>
+      </section>
+
+      <section className="auto-work">
+        <div>
+          <h2>后台自动装入</h2>
+          <p>这些内容会进入安装包，不要求用户逐项配置。</p>
+        </div>
+        <div className="auto-list">
+          {runtimeBlueprint.modules.slice(0, 6).map((moduleId) => <span key={moduleId}>{getRuntimeModuleLabel(moduleId)}</span>)}
+        </div>
+        <details className="technical-details">
+          <summary>查看设备大脑细节</summary>
+          <div className="tech-grid">
+            {runtimeBlueprint.capabilities.map((capability) => (
+              <div className="tech-card" key={capability.id}>
+                <strong>{capability.name}</strong>
+                <span>{capability.category} · {capability.tools.length} tools</span>
+              </div>
+            ))}
+            {fsEntries.map(([key, value]) => (
+              <div className="tech-card" key={key}>
+                <strong>{key}</strong>
+                <span>{value}</span>
+              </div>
+            ))}
+          </div>
+        </details>
       </section>
     </main>
   );

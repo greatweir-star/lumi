@@ -31,6 +31,27 @@ GET /templates
 GET /templates/:id
 ```
 
+## Design Stage
+
+```http
+GET /design/component-library
+GET /design/plans
+GET /design/plans/:id
+POST /design/recommend
+GET /design/plans/:id/install-package
+GET /design/install-packages/esp32s3/:planId
+```
+
+Design Stage 把硬件库、ESP32 外设组件库、Agent 模板、Skill 库、模型服务库、安装包目录、Runtime Profile、固件 manifest 和 readiness 组合成面向用户的“想清楚 -> 装进设备”方案。
+
+`/design/install-packages/esp32s3/:planId` 返回 ESP32-S3 智能体安装包预览，包含：
+
+- Agent package：设备大脑、人格、唤醒词、Skill 列表和 agent config。
+- Runtime FS：manifest、文件预览、image endpoint 和 runtimefs 分区 offset。
+- Firmware：固件 manifest、ESP Web Tools endpoint、readiness endpoint 和 artifact 状态。
+- Commercial bundle：推荐认证硬件组件、模型服务和渠道说明。
+- Boundaries：哪些是 preview、哪些是真实 binary 存在、哪些仍未真机验证。
+
 ## Skills
 
 ```http
@@ -75,8 +96,13 @@ GET /datasets/claws/:id
 GET /datasets/skill-tests
 GET /datasets/skill-tests/results
 GET /datasets/compatibility
+GET /datasets/hardware-smoke-plan
+GET /datasets/hardware-results
+GET /datasets/hardware-results/:id
 GET /datasets/stats
 ```
+
+`hardware-smoke-plan` 是 ESP32-S3 Agent Demo 的真机冒烟计划；`hardware-results` 读取 `datasets/results/*.json`，用于把物理板测试证据回流到兼容性矩阵。
 
 ## Runtime
 
@@ -89,6 +115,11 @@ GET /runtime/capabilities
 GET /runtime/filesystem
 GET /runtime/web-console-modules
 GET /runtime/state
+GET /runtime/debugger/protocol
+POST /runtime/json-rpc
+POST /runtime/events/inject
+POST /runtime/memory/search
+POST /runtime/lua/run
 GET /runtime/deployment-unit
 GET /runtime/fs-package/preview
 GET /runtime/fs-package/manifest
@@ -96,6 +127,8 @@ GET /runtime/fs-package/files
 ```
 
 Runtime FS Package Compiler 会把 Runtime Profile、Agent Config、Capabilities、Memory Seed、Skills Manifest、Router Rules、Scheduler 和 Device Identity 编译成可写入设备文件系统的 manifest + files。
+
+Device Debugger 使用 LumiForge JSON-RPC preview protocol。API preview 已支持 runtime state、logs、fs read/write、event inject、router match、memory append/search、lua.run_script、llm.complete 和 capability.set_enabled。ESP32-S3 demo 固件已加入可编译的串口 JSON-RPC dispatcher；真机串口交互和文件系统读写仍需硬件验证。
 
 命令行导出：
 

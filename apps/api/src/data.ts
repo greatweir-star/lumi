@@ -37,6 +37,44 @@ export type CompatibilityMatrixItem = {
   notes: string;
 };
 
+export type HardwareComponentItem = {
+  id: string;
+  name: string;
+  category: string;
+  targetChip: string;
+  capabilities: string[];
+  compatibleHardwareIds: string[];
+  purchaseChannel: string;
+  maturity: string;
+  notes: string;
+};
+
+export type ModelServiceItem = {
+  id: string;
+  name: string;
+  provider: string;
+  useCases: string[];
+  commercialMode: string;
+  runtimeAdapter: string;
+  maturity: string;
+  notes: string;
+};
+
+export type InstallPackageCatalogItem = {
+  id: string;
+  name: string;
+  planId: string;
+  targetChip: string;
+  hardwareIds: string[];
+  firmwareManifestId: string;
+  runtimeProfileId: string;
+  skills: string[];
+  installPackageEndpoint: string;
+  maturity: string;
+  commercialItems: string[];
+  notes: string;
+};
+
 export type SkillsLabUpstream = {
   id: string;
   name: string;
@@ -104,6 +142,18 @@ export const skillTests: SkillTestCase[] = JSON.parse(
 
 export const compatibilityMatrix: CompatibilityMatrixItem[] = JSON.parse(
   readFileSync(join(root, "datasets/compatibility/compatibility-matrix.json"), "utf-8")
+);
+
+export const hardwareComponents: HardwareComponentItem[] = JSON.parse(
+  readFileSync(join(root, "templates/components/components.json"), "utf-8")
+);
+
+export const modelServices: ModelServiceItem[] = JSON.parse(
+  readFileSync(join(root, "templates/models/model-services.json"), "utf-8")
+);
+
+export const installPackageCatalog: InstallPackageCatalogItem[] = JSON.parse(
+  readFileSync(join(root, "templates/install-packages/esp32s3-agent-packages.json"), "utf-8")
 );
 
 export const skillsLabPackages: SkillsLabPackage[] = JSON.parse(

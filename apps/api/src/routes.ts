@@ -1,11 +1,11 @@
 import type { FastifyInstance } from "fastify";
-import { compileProjectToAgentConfig } from "@lumiforge/agent-runtime";
+import { compileProjectToAgentConfig, createJsonRpcRequest } from "@lumiforge/agent-runtime";
 import { DeployRequestSchema, ProjectSchema, scoreHardwareForTemplate } from "@lumiforge/core";
 import { defaultFirmwareAdapters } from "@lumiforge/firmware-adapters";
 import { agentTemplates, capabilityCatalog, clawPackages, devices, projects, runtimeBlueprints, skillCatalog, skillsLabPackages } from "./data";
 import { registerDatasetRoutes } from "./dataset-routes";
 import { registerSkillsLabRoutes } from "./skills-lab-routes";
-import { mockRuntimeState } from "./runtime-state";
+import { getRuntimeStateSnapshot, handleRuntimeJsonRpc, runtimeDebuggerProtocol } from "./runtime-state";
 
 function getDefaultRuntime() {
   return runtimeBlueprints[0];
@@ -46,7 +46,18 @@ export async function registerRoutes(app: FastifyInstance) {
   app.get("/runtime/capabilities", async () => getDefaultRuntime().capabilities);
   app.get("/runtime/filesystem", async () => getDefaultRuntime().fileSystem);
   app.get("/runtime/web-console-modules", async () => getDefaultRuntime().webConsole);
-  app.get("/runtime/state", async () => mockRuntimeState);
+  app.get("/runtime/state", async () => getRuntimeStateSnapshot());
+  app.get("/runtime/debugger/protocol", async () => runtimeDebuggerProtocol);
+  app.post("/runtime/json-rpc", async (request) => handleRuntimeJsonRpc(request.body));
+  app.post("/runtime/events/inject", async (request) =>
+    handleRuntimeJsonRpc(createJsonRpcRequest("event.inject", request.body, `api_${crypto.randomUUID()}`))
+  );
+  app.post("/runtime/memory/search", async (request) =>
+    handleRuntimeJsonRpc(createJsonRpcRequest("memory.search", request.body, `api_${crypto.randomUUID()}`))
+  );
+  app.post("/runtime/lua/run", async (request) =>
+    handleRuntimeJsonRpc(createJsonRpcRequest("lua.run_script", request.body, `api_${crypto.randomUUID()}`))
+  );
   app.get("/runtime/deployment-unit", async () => ({
     firmwareManifest: null,
     runtimeProfile: getDefaultRuntime(),
@@ -55,9 +66,9 @@ export async function registerRoutes(app: FastifyInstance) {
     skills: skillCatalog,
     skillsLabPackages,
     claws: clawPackages,
-    routerRules: mockRuntimeState.eventRouter,
+    routerRules: getRuntimeStateSnapshot().eventRouter,
     memorySeed: getDefaultRuntime().memory,
-    deviceIdentity: mockRuntimeState.device
+    deviceIdentity: getRuntimeStateSnapshot().device
   }));
   app.get("/recommendations/:templateId", async (request, reply) => {
     const { templateId } = request.params as { templateId: string };
@@ -99,6 +110,12 @@ export async function registerRoutes(app: FastifyInstance) {
     if (!adapter) return reply.code(400).send({ message: "No firmware adapter supports this device" });
     const progress: unknown[] = [];
     const deployment = await adapter.flash(deployRequest, (item) => progress.push(item));
-    return reply.code(201).send({ deployment, runtime: getDefaultRuntime(), progress });
+    return reply.code(201).send({
+      mode: "preview_plan",
+      realFlashPerformed: false,
+      deployment,
+      runtime: getDefaultRuntime(),
+      progress
+    });
   });
 }

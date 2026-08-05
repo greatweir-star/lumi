@@ -1,6 +1,6 @@
 {
   "upstreamId": "esp-claw-skills-lab",
-  "generatedAt": "2026-06-30T00:00:00.000Z",
+  "generatedAt": "2026-07-02T01:04:54.943Z",
   "summary": {
     "total": 3,
     "highRisk": 1,
@@ -20,13 +20,20 @@
           "ruleId": "network_http",
           "severity": "medium",
           "message": "Uses network or HTTP behavior. Review outbound/inbound endpoints and credential handling.",
-          "matchedTerms": ["cap_http_request", "endpoint", "url"]
+          "matchedTerms": [
+            "cap_http_request",
+            "http",
+            "endpoint"
+          ]
         },
         {
           "ruleId": "display_only",
           "severity": "low",
           "message": "Display-oriented skill. Still review remote data sources and rendering loop stability.",
-          "matchedTerms": ["display", "dashboard"]
+          "matchedTerms": [
+            "display",
+            "dashboard"
+          ]
         }
       ],
       "decision": "pending",
@@ -47,16 +54,22 @@
       "recommendedStatus": "sandbox_required",
       "findings": [
         {
-          "ruleId": "hardware_motion",
-          "severity": "high",
-          "message": "Controls physical movement or hardware pins. Test only on a bench with safe limits.",
-          "matchedTerms": ["servo", "pwm"]
-        },
-        {
           "ruleId": "network_http",
           "severity": "medium",
           "message": "Uses network or HTTP behavior. Review outbound/inbound endpoints and credential handling.",
-          "matchedTerms": ["server"]
+          "matchedTerms": [
+            "http",
+            "server"
+          ]
+        },
+        {
+          "ruleId": "hardware_motion",
+          "severity": "high",
+          "message": "Controls physical movement or hardware pins. Test only on a bench with safe limits.",
+          "matchedTerms": [
+            "servo",
+            "pwm"
+          ]
         }
       ],
       "decision": "pending",
@@ -80,19 +93,26 @@
           "ruleId": "installer_behavior",
           "severity": "medium",
           "message": "Installer or auto-start behavior detected. Review persistence, boot rules and rollback.",
-          "matchedTerms": ["install", "schedule"]
+          "matchedTerms": [
+            "install"
+          ]
         },
         {
           "ruleId": "memory_write",
           "severity": "medium",
           "message": "May write or expose memory, tokens or telemetry. Review data retention and redaction.",
-          "matchedTerms": ["memory", "token"]
+          "matchedTerms": [
+            "token"
+          ]
         },
         {
           "ruleId": "display_only",
           "severity": "low",
           "message": "Display-oriented skill. Still review remote data sources and rendering loop stability.",
-          "matchedTerms": ["display", "dashboard"]
+          "matchedTerms": [
+            "display",
+            "dashboard"
+          ]
         }
       ],
       "decision": "pending",
